@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="it"><head><meta charset="utf-8"><title>118</title><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#c23a00"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="118">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png"><link rel="icon" href="icon.png">
+<style>body{margin:0;min-height:100vh;background:#c23a00;color:#fff;font:17px/1.5 system-ui,sans-serif;display:grid;place-items:center}form{width:min(340px,88vw)}input,button{font:inherit;width:100%;box-sizing:border-box;min-height:54px;border:0;border-radius:8px;padding:8px 14px;margin:6px 0}input{color:#1b1714;background:#fff}button{background:#1b1714;color:#fff;font-weight:600}:focus-visible{outline:3px solid #fff;outline-offset:2px}[hidden]{display:none}</style></head><body>
+<form id="f" hidden><label for="p">Password</label><input id="p" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" required><button id="b">Apri</button><p id="m" role="alert"></p></form>
+<script>{
+const $=i=>document.getElementById(i),db=()=>new Promise((r,j)=>{const q=indexedDB.open('k',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>{q.result.onversionchange=()=>q.result.close();r(q.result)};q.onerror=()=>j(q.error)}),
+tx=async(m,f)=>{const d=await db();try{return await new Promise((r,j)=>{const q=f(d.transaction('k',m).objectStore('k'));q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)})}finally{d.close()}};
+let B;const load=async()=>B??=new Uint8Array(await fetch('data.bin').then(r=>{if(!r.ok)throw new Error('rete');return r.arrayBuffer()})),
+dec=async k=>new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:B.slice(16,28)},k,B.slice(28))),
+show=h=>{document.open();document.write(h);document.close()};
+$('f').onsubmit=async e=>{e.preventDefault();$('b').disabled=true;$('m').textContent='Apro…';try{await load();
+const t=await crypto.subtle.importKey('raw',new TextEncoder().encode($('p').value.toLowerCase().replace(/[^a-z0-9]/g,'')),'PBKDF2',false,['deriveKey']),
+k=await crypto.subtle.deriveKey({name:'PBKDF2',salt:B.slice(0,16),iterations:6e5,hash:'SHA-256'},t,{name:'AES-GCM',length:256},false,['decrypt']);
+const h=await dec(k);try{await tx('readwrite',s=>s.put(k,'k'))}catch(x){}show(h)}catch(x){$('b').disabled=false;$('m').textContent=x.message=='rete'||x instanceof TypeError?'Serve la rete per la prima apertura.':'Password errata.'}};
+(async()=>{if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+try{const k=await tx('readonly',s=>s.get('k'));if(k){await load();return show(await dec(k))}}catch(x){}$('f').hidden=false;$('p').focus()})();
+}</script></body></html>
